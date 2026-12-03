@@ -1,12 +1,15 @@
 import type { Request, Response } from "express";
 import { aiRecommendService } from "../services/aiRecommend.service.ts";
+import type { PetRecommendationInput } from "../types/pet.types.ts";
 
 export const aiRecommendController = async (
     req: Request,
     res: Response
 ) => {
     try {
-        const result = await aiRecommendService(req.body);
+        const payload: PetRecommendationInput = req.body;
+
+        const result = await aiRecommendService(payload);
 
         return res.status(200).json({
             success: true,
