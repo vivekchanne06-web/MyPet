@@ -1,17 +1,22 @@
 import dns from "node:dns";
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
-
+import "dotenv/config";
 import app from "./app.ts";
-import dotenv from "dotenv";
 import connectDB from "./config/db.ts";
-dotenv.config();
+import { prepareCatalog } from "./services/catalog.ts";
+import { closeMcpClient } from "./services/mcp.service.ts";
+import mongoose from "mongoose";
 
-
-connectDB();
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+await connectDB();
+await prepareCatalog();
+const server = app.listen(Number(process.env.PORT || 3000), () =>
+  console.log("myPet API ready")
+);
+async function stop() {
+  server.close();
+  await closeMcpClient();
+  await mongoose.disconnect();
+}
+process.once("SIGINT", stop);
+process.once("SIGTERM", stop);
